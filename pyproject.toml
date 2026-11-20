@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-api-test-platform"
+version = "0.1.0"
+description = "多源上下文驱动的 RAG 增强型 AI 接口测试用例生成与质量评估平台"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7,<3",
+    "PyYAML>=6.0",
+    "openapi-spec-validator>=0.7",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+# 开发与测试依赖：T01 执行 pip install -e ".[dev]" 时安装
+dev = [
+    "pytest>=8.0",
+]
+# RAG 依赖：在 T05 实现 Embedding / 向量库时安装
+rag = [
+    "sentence-transformers>=3.0",
+    "chromadb>=0.5",
+]
+# LLM 依赖：在 T09 实现 DeepSeek Client 时安装
+llm = [
+    "openai>=1.30",
+]
+# Web 界面依赖：在 T14 实现 Streamlit 页面时安装
+ui = [
+    "streamlit>=1.35",
+]
+# 一次性安装全部运行时依赖（可选）
+all = [
+    "sentence-transformers>=3.0",
+    "chromadb>=0.5",
+    "openai>=1.30",
+    "streamlit>=1.35",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+# 本机 DSH 沙箱对工作区有删除保护，pytest 缓存目录会写入失败并残留临时目录，
+# 因此关闭 pytest 缓存插件；不影响测试结果。
+addopts = "-q -p no:cacheprovider"
+pythonpath = ["src"]
