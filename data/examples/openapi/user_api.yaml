@@ -1,0 +1,137 @@
+openapi: 3.0.3
+info:
+  title: 用户管理 API
+  version: 1.0.0
+  description: 用于演示 OpenAPI 解析的示例接口文档
+
+paths:
+  /api/users:
+    get:
+      operationId: listUsers
+      summary: 查询用户列表
+      description: 支持关键词搜索和分页
+      parameters:
+        - name: keyword
+          in: query
+          required: false
+          description: 搜索关键词
+          schema:
+            type: string
+            maxLength: 50
+        - name: status
+          in: query
+          required: false
+          description: 用户状态
+          schema:
+            type: string
+            enum: [active, disabled]
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: 用户列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      operationId: createUser
+      summary: 创建用户
+      description: 创建一个新用户
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: 请求参数错误
+
+  /api/users/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      operationId: getUser
+      summary: 查询单个用户
+      responses:
+        '200':
+          description: 用户详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: 用户不存在
+    put:
+      operationId: updateUser
+      summary: 更新用户
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '200':
+          description: 更新成功
+    delete:
+      operationId: deleteUser
+      summary: 删除用户
+      responses:
+        '204':
+          description: 删除成功
+
+components:
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: 用户 ID
+      schema:
+        type: integer
+        minimum: 1
+
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      description: 每页数量
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        status:
+          type: string
+          enum: [active, disabled]
+
+    CreateUserRequest:
+      type: object
+      required: [username]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+        age:
+          type: integer
+          minimum: 0
+          maximum: 120
