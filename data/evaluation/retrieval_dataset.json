@@ -1,0 +1,62 @@
+[
+  {
+    "query": "创建用户时用户名长度有什么限制",
+    "expected_rule_ids": ["rule_a6c9dd45b7d3678e"],
+    "api_operation_id": "createUser"
+  },
+  {
+    "query": "用户名可以重复注册吗",
+    "expected_rule_ids": ["rule_8902f8eb1f36b272"],
+    "api_operation_id": "createUser"
+  },
+  {
+    "query": "密码复杂度要求是什么",
+    "expected_rule_ids": ["rule_076d84d61c55996f"],
+    "api_operation_id": "createUser"
+  },
+  {
+    "query": "年龄允许的取值范围",
+    "expected_rule_ids": ["rule_a0690c10aaf84528"],
+    "api_operation_id": "createUser"
+  },
+  {
+    "query": "用户状态有哪些取值",
+    "expected_rule_ids": ["rule_2de0b94f155b3c53"],
+    "api_operation_id": "listUsers"
+  },
+  {
+    "query": "被禁用的用户还能登录吗",
+    "expected_rule_ids": ["rule_673a8b63e559cbdf"],
+    "api_operation_id": "listUsers"
+  },
+  {
+    "query": "管理员如何禁用或恢复用户",
+    "expected_rule_ids": ["rule_1ce13e2ae6ae857b"],
+    "api_operation_id": "listUsers"
+  },
+  {
+    "query": "分页大小 pageSize 的范围和默认值",
+    "expected_rule_ids": ["rule_e026529d6300525f"],
+    "api_operation_id": "listUsers"
+  },
+  {
+    "query": "删除用户后历史订单如何处理",
+    "expected_rule_ids": ["rule_7ab024530911ced1"],
+    "api_operation_id": "deleteUser"
+  },
+  {
+    "query": "用户名至少几个字符",
+    "expected_rule_ids": ["rule_a6c9dd45b7d3678e"],
+    "api_operation_id": "createUser"
+  },
+  {
+    "query": "密码最少几位",
+    "expected_rule_ids": ["rule_076d84d61c55996f"],
+    "api_operation_id": "createUser"
+  },
+  {
+    "query": "用户年龄不能超过多少",
+    "expected_rule_ids": ["rule_a0690c10aaf84528"],
+    "api_operation_id": "createUser"
+  }
+]
