@@ -20,6 +20,7 @@ DEFAULT_BGE_MODEL_NAME = "BAAI/bge-small-zh-v1.5"
 DEFAULT_CHROMA_DIR = PROJECT_ROOT / "storage" / "chroma_db"
 DEFAULT_RAG_TOP_K = 3
 DEFAULT_LLM_TIMEOUT_SECONDS = 60.0
+DEFAULT_LLM_MAX_RETRIES = 2
 
 # 加载项目根目录下的 .env（文件不存在时什么也不做）
 load_dotenv(PROJECT_ROOT / ".env")
@@ -69,12 +70,19 @@ class AppConfig:
     chroma_persist_dir: Path = DEFAULT_CHROMA_DIR
     rag_top_k: int = DEFAULT_RAG_TOP_K
     llm_timeout_seconds: float = DEFAULT_LLM_TIMEOUT_SECONDS
+    # 只对超时/临时网络错误/429/5xx 生效；401/402 不重试
+    llm_max_retries: int = DEFAULT_LLM_MAX_RETRIES
 
     @classmethod
     def from_env(cls) -> "AppConfig":
         top_k = _read_int("RAG_TOP_K", DEFAULT_RAG_TOP_K)
         if top_k < 1:
             raise ValueError(f"RAG_TOP_K 必须大于 0，当前值: {top_k}")
+
+        max_retries = _read_int("LLM_MAX_RETRIES", DEFAULT_LLM_MAX_RETRIES)
+        if max_retries < 0:
+            raise ValueError(f"LLM_MAX_RETRIES 不能小于 0，当前值: {max_retries}")
+
         return cls(
             deepseek_api_key=_read_str("DEEPSEEK_API_KEY", ""),
             deepseek_base_url=_read_str(
@@ -89,6 +97,7 @@ class AppConfig:
             llm_timeout_seconds=_read_float(
                 "LLM_TIMEOUT_SECONDS", DEFAULT_LLM_TIMEOUT_SECONDS
             ),
+            llm_max_retries=max_retries,
         )
 
 

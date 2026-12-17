@@ -246,3 +246,42 @@ def test_api_key_is_not_in_error_message():
         client.generate(MESSAGES)
 
     assert "super-secret-key" not in str(exc_info.value)
+
+
+def test_real_client_disables_sdk_internal_retries(monkeypatch):
+    """真实 OpenAI 客户端必须关闭 SDK 自身重试，避免与 LLMClient 叠加。"""
+    captured = {}
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    fake_module = SimpleNamespace(OpenAI=FakeOpenAI)
+    monkeypatch.setattr(
+        "ai_api_test_platform.generation.llm_client._import_openai",
+        lambda: fake_module,
+    )
+
+    LLMClient(
+        config=AppConfig(
+            deepseek_api_key="dummy-key",
+            deepseek_model="test-model",
+        )
+    )
+
+    assert captured["max_retries"] == 0
+    assert captured["api_key"] == "dummy-key"
+    assert captured["base_url"] == "https://api.deepseek.com"
+    assert captured["timeout"] == 60.0
+
+
+def test_real_openai_client_reports_zero_sdk_retries():
+    """直接检查真实 SDK 客户端，确认内部重试已被关闭。"""
+    client = LLMClient(
+        config=AppConfig(
+            deepseek_api_key="dummy-key",
+            deepseek_model="test-model",
+        )
+    )
+
+    assert client._client.max_retries == 0

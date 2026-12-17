@@ -15,6 +15,7 @@ ENV_NAMES = [
     "CHROMA_PERSIST_DIR",
     "RAG_TOP_K",
     "LLM_TIMEOUT_SECONDS",
+    "LLM_MAX_RETRIES",
 ]
 
 
@@ -40,6 +41,7 @@ def test_defaults_when_env_is_clean(monkeypatch):
     assert cfg.chroma_persist_dir == (PROJECT_ROOT / "storage" / "chroma_db").resolve()
     assert cfg.rag_top_k == 3
     assert cfg.llm_timeout_seconds == 60.0
+    assert cfg.llm_max_retries == 2
 
 
 def test_env_override(monkeypatch):
@@ -47,6 +49,7 @@ def test_env_override(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_MODEL", "test-model")
     monkeypatch.setenv("RAG_TOP_K", "5")
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "30")
+    monkeypatch.setenv("LLM_MAX_RETRIES", "4")
 
     cfg = get_config()
 
@@ -54,6 +57,7 @@ def test_env_override(monkeypatch):
     assert cfg.deepseek_model == "test-model"
     assert cfg.rag_top_k == 5
     assert cfg.llm_timeout_seconds == 30.0
+    assert cfg.llm_max_retries == 4
 
 
 def test_relative_chroma_dir_resolved_against_project_root(monkeypatch):
@@ -75,6 +79,12 @@ def test_invalid_int_raises(monkeypatch):
 
 def test_invalid_top_k_raises(monkeypatch):
     monkeypatch.setenv("RAG_TOP_K", "0")
+    with pytest.raises(ValueError):
+        AppConfig.from_env()
+
+
+def test_invalid_max_retries_raises(monkeypatch):
+    monkeypatch.setenv("LLM_MAX_RETRIES", "-1")
     with pytest.raises(ValueError):
         AppConfig.from_env()
 
